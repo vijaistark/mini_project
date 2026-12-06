@@ -1,8 +1,6 @@
-from django.contrib import admin
 from django.urls import path
 from .views import hello_api
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('hello',hello_api)
+    path('hello/', hello_api, name='hello_api'),
 ]
