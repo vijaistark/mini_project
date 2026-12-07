@@ -1,2 +1,3 @@
-import pymysql
-pymysql.install_as_MySQLdb()
+from importlib import import_module
+
+import_module("pymysql").install_as_MySQLdb()
