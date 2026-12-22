@@ -1,6 +1,29 @@
 import React from 'react'
+import { useActionState } from 'react'
+
+
+
+async function registeraction(_, formData) {
+  const json = Object.fromEntries(formData);
+  const res = await fetch('http://127.0.0.1:8000/register', {
+    method: "POST",
+    headers: {
+      "content-type": "application/json"
+    },
+    body: JSON.stringify(json)
+  })
+
+  const data = await res.json();
+  return data.message || "registration failed"
+}
 
 export default function RegisterPage() {
+  const [message, formAction, isPending] = useActionState(
+    registeraction, " ", {
+    withPending: true
+  }
+  );
+
   return (
     <div className="bg-gray-50 text-gray-800">
 
@@ -52,7 +75,7 @@ export default function RegisterPage() {
             Search & apply to jobs from India’s top companies
           </p>
 
-          <form className="mt-6 space-y-4">
+          <form action={formAction} className="mt-6 space-y-4">
 
             <div>
               <label className="text-sm font-medium text-gray-700">
@@ -60,6 +83,8 @@ export default function RegisterPage() {
               </label>
 
               <input
+                required
+                name="username"
                 placeholder="Enter username"
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:ring-1 focus:ring-blue-200 outline-none"
               />
@@ -72,26 +97,40 @@ export default function RegisterPage() {
 
               <input
                 type="email"
+                name="email"
                 placeholder="Enter email"
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:ring-1 focus:ring-blue-200 outline-none"
+                required
               />
             </div>
 
             <div>
+              <label name="password" className="text-sm font-medium text-gray-700">
+                Password
+              </label>
+
               <label className="text-sm font-medium text-gray-700">
                 Password
               </label>
 
               <input
                 type="password"
+                name="password"
                 placeholder="Minimum 6 characters"
                 className="mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:ring-1 focus:ring-blue-200 outline-none"
+                minLength={6}
+                required
               />
             </div>
 
-            <button className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded transition">
-              Register Now
+            <button disabled={isPending} type="submit" className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded transition">
+              {isPending ? 'registering...' : 'register now'}
             </button>
+
+
+            <p className="text-center text-sm text-gray-800">
+              {message}
+            </p>
 
             <p className="text-xs text-gray-500 text-center">
               By registering, you agree to our{" "}
